@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Simulation</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: #00ff00;
+  font-family: monospace;
+  text-align: center;
+  overflow: hidden;
+}
+
+#start {
+  margin-top: 30vh;
+  font-size: 20px;
+}
+
+#timer {
+  display: none;
+  font-size: 28px;
+  margin-top: 20vh;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+</style>
+</head>
+
+<body>
+
+<div id="start">اضغط لبدء المحاكاة</div>
+<div id="timer">الوقت المتبقي: 30</div>
+
+<canvas id="matrix"></canvas>
+
+<script>
+// Matrix
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const letters = "01";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+
+const drops = [];
+for (let i = 0; i < columns; i++) drops[i] = 1;
+
+function draw() {
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "#0f0";
+  ctx.font = fontSize + "px monospace";
+
+  for (let i = 0; i < drops.length; i++) {
+    const text = letters[Math.floor(Math.random() * letters.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+      drops[i] = 0;
+
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+// Start simulation
+const start = document.getElementById("start");
+const timerEl = document.getElementById("timer");
+
+start.onclick = () => {
+  start.style.display = "none";
+  timerEl.style.display = "block";
+
+  let time = 30;
+
+  let interval = setInterval(() => {
+    time--;
+    timerEl.innerText = "الوقت المتبقي: " + time;
+
+    if (time <= 0) {
+      clearInterval(interval);
+
+      document.body.innerHTML = `
+        <h1 style="color:#00ff00;margin-top:40%">
+          فشلت العملية
+        </h1>
+        <p>Simulation complete</p>
+      `;
+    }
+  }, 1000);
+};
+</script>
+
+</body>
+  </html>
